@@ -1,0 +1,86 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2869
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fnil\fcharset0 HelveticaNeue-Bold;\f1\fnil\fcharset0 HelveticaNeue;}
+{\colortbl;\red255\green255\blue255;\red0\green0\blue0;}
+{\*\expandedcolortbl;;\cssrgb\c0\c0\c0;}
+\margl1440\margr1440
+\deftab720
+\pard\pardeftab720\partightenfactor0
+
+\f0\b\fs60 \cf2 \up0 \nosupersub \ulnone Trading Simulator\
+\pard\pardeftab720\partightenfactor0
+
+\f1\b0\fs22 \cf2 We are building a new financial research and quantitative trading firm using simple models. Our objective is to understand current market trends and forecast assets\'92 prices.\
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b\fs36 \cf2 Data\
+\pard\pardeftab720\partightenfactor0
+
+\f1\b0\fs22 \cf2 Please collect a representative sample of stocks and commodities, as well as macroeconomic indicators (e.g., inflation) at a daily resolution.\
+Please find data source(s) with at least 10 years of historical data.\
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b\fs32 \cf2 Storage\
+\pard\pardeftab720\partightenfactor0
+
+\f1\b0\fs22 \cf2 The data should be stored as a 3-D arrays with axes for time (day 1, day 2, etc.), asset unit (e.g., TSLA, gold, etc.), and signal. Some signals are static (e.g., sector and industry) while others are dynamic (e.g., average price over last week, volatility over past month, etc.).\
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b\fs36 \cf2 The Model\
+\pard\pardeftab720\partightenfactor0
+
+\f1\b0\fs22 \cf2 The forecasting model for assets (stocks and commodities) is a modified version of the Black-Schole\'92s model. Let vector S_t represent the prices of all assets on day t, r_t be the inflation rate on day t, X_t be a vector of economic indicators and signals (e.g., rolling averages, volatility) derived from recent asset prices, dB_t be changes in standard Brownian motion (i.e., i.i.d. draws from Normal(0, I_\{num assets\})), and vector mu_t, matrix C, and positive definite matrix Sigma_t be learnable parameters:\
+\
+S_\{t+ dt\} - S_t = S_t * ((mu_t + C@X_t - r_t) + Sigma_t@dB_t)*dt\
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b\fs32 \cf2 Model Training\
+\pard\pardeftab720\partightenfactor0
+
+\f1\b0\fs22 \cf2 Training will take place in three distinct steps\
+\
+0. Calculate all derived statistics\
+The 7, 14, 30, and 60 day rolling averages and variances of all assets should be calculated and concatenated to the economic dataset.\
+\
+1. Batch the data into seven month windows\
+We will need a data loader to serve paired windows \{(S_t, X_t)\}_\{t_0\}^\{t_0 + 7 months\}\
+\
+2. Learn the parameters\
+For each window, our goal is to use the first six months\'92 data to predict all assets\'92 prices one month in the future. We will use quantile regression loss to get 95% confidence intervals for predicted prices.\
+\
+The training loop should calculate a distinct value for parameters mu_t and Sigma_t for each window and a single value for parameter C (in later experiments, we might use a neural network instead of a linear matrix multiplication operation).\
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b\fs36 \cf2 Deliverables\
+\pard\pardeftab720\partightenfactor0
+
+\f1\b0\fs22 \cf2 Our final deliverable will be a PDF report about the forecasted market state one month from today. We should use the value of C learned during training and find new values of mu_t and Sigma_t from the past six months of data.\
+This report should include the top and bottom ten assets, ranked by percentage change in price from today. The percentage changes should be reported alongside value in USD, both with 95% confidence intervals.\
+\
+The report should also include the top and bottom industries and sectors, ranked by volatility. We will calculate sector-specific volatility by taking the trace of the entries of Sigma_t corresponding to each sector.\
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b\fs32 \cf2 Strategy Script\
+\pard\pardeftab720\partightenfactor0
+
+\f1\b0\fs22 \cf2 Orthogonal to the PDF report, we want to use the past six months of market data and our model to buy and sell assets in an alpaca paper trading account:\uc0\u8232 endpoint: {\field{\*\fldinst{HYPERLINK "https://paper-api.alpaca.markets/v2"}}{\fldrslt \ul https://paper-api.alpaca.markets/v2}}\uc0\u8232 key: PKPAC3E53RJSZ7WCVRQUU34NHH\
+secret: BUeKt4yMSqA3GriqZ9YcSemerCyUL1Sc3EM4g3KLDC4Y\
+\
+Here is our strategy:\uc0\u8232 1. Sell any assets we own whose 97.5th percentile one month away is less than the current price\
+2. Set aside 20% of the available cash\uc0\u8232 3. With the remaining 80%, buy stocks whose 2.5th percentile one month away is above the current price. Maximize the number of distinct stocks bought versus buying many shares of the top forecasted stock.\
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b\fs36 \cf2 Considerations\
+\pard\pardeftab720\partightenfactor0
+
+\f1\b0\fs22 \cf2 There are some complications that will arise from using real data. Some stocks will enter and exit the market. Any corresponding rows in S_t, dB_t, mu_t, C, and Sigma_t should be masked out during training on such windows.\
+\
+In the future, we may need to add or remove derived statistics. Please make the code for generating these modular.\
+\
+Please make sure that our code is written in a modular package structure. There should be three subdirectories: /model, /training, and /data, and the rest is up to you.}
